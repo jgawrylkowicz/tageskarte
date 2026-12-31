@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Menu editor – La Sienta</title>
+<link rel="stylesheet" href="assets/menu.css">
+<style>
+*{box-sizing:border-box}
+body.ed{margin:0;background:#eef2f9;color:#071730;font:16px/1.45 "Open Sans",system-ui,sans-serif}
+.top{background:#071730;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;position:sticky;top:0;z-index:5}
+.top h1{font:700 19px Quicksand,sans-serif;margin:0 auto 0 0}
+button,.btn{font:600 15px "Open Sans",sans-serif;border:1px solid #9fb2d1;background:#fff;color:#071730;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:42px}
+button:hover{background:#e6edf8}button:disabled{opacity:.5;cursor:default}
+button.main{background:#bc9c22;border-color:#bc9c22}button.main:hover{background:#cfae33}
+:focus-visible{outline:3px solid #4d84dc;outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:20px;max-width:1500px;margin:auto;align-items:start}
+.view{position:sticky;top:86px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding:12px}.view{position:static}.top{padding:10px 12px}.top h1{width:100%}.top button{flex:1}}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:18px}
+h2{font:700 18px Quicksand,sans-serif;margin:0 0 10px}
+label{display:block;font-size:14px;font-weight:600}
+input,textarea,select{font:16px "Open Sans",sans-serif;color:inherit;width:100%;border:1px solid #9fb2d1;border-radius:7px;padding:8px 10px;background:#fff;margin-top:3px}
+input[type=checkbox]{width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px}
+textarea{resize:vertical}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row>*{flex:1 1 150px}.row>button{flex:0 0 auto}
+.help{font-size:14px;color:#46536a;margin:6px 0 12px}
+.sec{font:700 15px Quicksand,sans-serif;margin:18px 0 6px}
+.it{border:1px solid #d3deef;border-radius:10px;padding:12px;margin-bottom:10px;display:grid;gap:8px 10px;grid-template-columns:1fr 110px 90px}
+.it .w{grid-column:1/-1}.it textarea{field-sizing:content}.sug{display:flex;flex-wrap:wrap;gap:6px}.sug button{padding:5px 10px;font-weight:400;text-align:left}.it .tools{grid-column:1/-1;display:flex;gap:8px}.it .tools select{flex:1;margin:0}.it .tools button{padding:6px 12px}
+@media(max-width:480px){.it{grid-template-columns:1fr 1fr}.it label:first-child{grid-column:1/-1}}
+.notes{list-style:none;margin:0;padding:0}.notes li{padding:8px 12px;border-left:4px solid #9fb2d1;background:#f4f7fc;margin-bottom:6px;font-size:15px}
+.notes .error{border-color:#b3261e;background:#fdeeed}.notes .warn{border-color:#bc9c22;background:#fbf6e4}.notes .ok{border-color:#2e7d4f;background:#ebf6ef}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button[aria-pressed=true]{background:#071730;color:#fff}
+#paper{overflow:hidden;box-shadow:0 2px 14px #07173026}#paper .sheet{transform-origin:0 0}
+#screen{overflow:hidden}#screen .wide{transform-origin:0 0}
+#phone{width:390px;max-width:100%;height:calc(100vh - 170px);min-height:480px;overflow:auto;border:8px solid #071730;border-radius:26px;margin:auto}
+/* manual mode: #yamlColor shows the coloured text exactly behind the transparent text of #yaml */
+.hl{position:relative;margin-top:3px;background:#fff;border-radius:7px}
+#yaml,#yamlColor{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;white-space:pre;tab-size:2;margin:0;padding:8px 10px;border:1px solid #9fb2d1;border-radius:7px}
+#yaml{display:block;position:relative;overflow:auto;background:transparent;color:transparent;caret-color:#071730}
+#yaml::selection{background:#4d84dc55;color:transparent}
+#yamlColor{position:absolute;inset:0;overflow:hidden;border-color:transparent;pointer-events:none;color:#071730}
+#yamlColor code{display:block;font:inherit;transform-origin:0 0}
+.y-key{color:#1d4f9c}.y-str{color:#1b6e3c}.y-num{color:#9a3d00}.y-com{color:#5d6b80}.y-pun{color:#7a3fa0}
+@media(forced-colors:active){#yaml{color:CanvasText}#yamlColor{display:none}}
+details summary{cursor:pointer;font:700 18px Quicksand,sans-serif}details[open] summary{margin-bottom:12px}details label{margin-bottom:12px}
+#qr{display:none}[hidden]{display:none!important}
+@page{size:A4;margin:0}
+@media print{
+ body.ed{background:#fff}.top,.edit,.tabs,#phone,#msg{display:none!important}
+ .wrap,.view{display:block;padding:0;margin:0;max-width:none;position:static}
+ #paper{display:block!important;box-shadow:none;width:210mm!important;height:297mm!important}#paper .sheet{transform:none!important}
+ #screen{display:none!important}
+ body.wd #paper{display:none!important}
+ body.wd #screen{display:block!important;width:1366px!important;height:759px!important}body.wd #screen .wide{transform:none!important}
+ body.qr #paper{display:none!important}
+ body.qr #qr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9mm;width:105mm;height:148mm;border:.3mm dashed #aaa;color:#071730;font:700 17pt Quicksand,sans-serif;text-align:center}
+ #qr svg{width:60mm;height:60mm}#qr img{width:75mm}#qr small{font:9pt "Open Sans",sans-serif}
+}
+.fixes{margin:12px 0;padding:10px 12px;background:#f4f7fc;border-radius:8px;font-size:15px}.fixes summary{font:600 15px "Open Sans",sans-serif}.fixes[open] summary{margin-bottom:6px}
+.fixes ul{margin:0;padding:0;list-style:none}.fixes li{padding:5px 0;border-top:1px solid #d3deef}.fixes s,.words s{color:#8c2f28;text-decoration-thickness:1px}.fix{display:inline-block;margin-right:14px}
+.words{max-height:340px;overflow:auto;border:1px solid #d3deef;border-radius:8px}.words table{border-collapse:collapse;width:100%;font-size:15px}.words th{position:sticky;top:0;background:#e6edf8;text-align:left}.words th,.words td{padding:6px 10px;width:50%;overflow-wrap:anywhere;vertical-align:top}.words td{border-top:1px solid #e3eaf5}
+</style>
+<style id="page"></style>
+</head>
+<body class="ed">
+<div class="top"><h1>La Sienta menu editor</h1><button id="bPrint">Print / save PDF</button><button id="bWide">Save horizontal PDF</button><button id="bPub" class="main">Publish online</button></div>
+<div class="wrap">
+<div class="edit">
+  <ul class="notes" id="msg" aria-live="polite"></ul>
+  <div class="card"><h2>1. Paste today's text</h2>
+    <textarea id="raw" rows="7" aria-label="Raw menu text" lang="de" placeholder="One dish per line, e.g.&#10;Rinds-Suppe mit Frittaten (A,C,G,L) 3,90"></textarea>
+    <p class="help">Prices can stand behind each dish or as a list at the end, in the order of the main courses.</p>
+    <button id="bParse" class="main">Create menu</button></div>
+  <div class="card"><h2>2. Check and correct</h2>
+    <div class="tabs"><button id="mForm" aria-pressed="true">Form</button><button id="mYaml" aria-pressed="false">Manual mode (YAML)</button></div>
+    <div class="row" id="dateRow"><label>Menu date<input type="date" id="date"></label><label style="padding-bottom:10px"><input type="checkbox" id="showDate">Show date on the print</label></div>
+    <div style="height:12px"></div><ul class="notes" id="checks"></ul>
+    <details class="fixes" id="fixBox" open hidden><summary></summary><ul id="fixes"></ul></details>
+    <div id="manual" hidden><label for="yaml">menu.yaml</label><div class="hl"><pre id="yamlColor" aria-hidden="true"><code></code></pre><textarea id="yaml" rows="26" lang="de" spellcheck="false" autocapitalize="off" wrap="off"></textarea></div>
+      <p class="help">Sections: suppe, haupt, dessert, extra, angebot. Every dish starts with "- name:". Indent with spaces. For line breaks write <b>desc: |</b> and put the lines below it, indented further.</p></div>
+    <p class="help" id="brHelp">Press Enter in "Dish" or "Description" to start a new line there.</p><div id="items"></div><button id="bAdd">Add a dish</button></div>
+  <div class="card"><details id="wordsBox"><summary>Spelling corrections</summary>
+    <p class="help" id="wordsInfo"></p>
+    <div class="row"><button id="bWords">Load corrections.txt</button><a id="wordsLink" target="_blank" rel="noopener" hidden>Edit corrections.txt on GitHub</a></div><input type="file" id="fWords" accept=".txt,text/plain" hidden><br>
+    <label id="extraBox" hidden>Saved only in this browser. They still work, but please copy them into corrections.txt:<textarea id="extra" rows="4" readonly></textarea><button id="bExtra">Remove from this browser</button></label>
+    <label>Search<input id="wordsFind" type="search" autocomplete="off"></label>
+    <div class="words"><table><thead><tr><th>Kitchen writes</th><th>Menu shows</th></tr></thead><tbody id="words"></tbody></table></div>
+  </details></div>
+  <div class="card"><details id="settings"><summary>Settings</summary>
+    <div class="row"><label>Standard soup price<input id="sSoup" inputmode="decimal"></label><label>Standard dessert price<input id="sDes" inputmode="decimal"></label></div><br>
+    <label>Address, phone, opening hours (shown online)<textarea id="sInfo" rows="3" lang="de"></textarea></label>
+    <h2>Online publishing</h2><p class="help">Set up once, see README. The access key is stored only in this browser, so don't enter it on a shared computer.</p>
+    <div class="row"><label>GitHub user name<input id="sOwner" autocapitalize="off" autocomplete="off"></label><label>Repository name<input id="sRepo" autocapitalize="off" autocomplete="off"></label></div><br>
+    <label>Access key (token)<input id="sToken" type="password" autocomplete="off"></label>
+    <label>Web address of the menu (leave empty for the standard one)<input id="sUrl" type="url" placeholder="https://"></label>
+    <div class="row"><button id="bLoad">Load the published menu</button><button id="bQr">Print QR code card</button><button id="bFile">Download menu.yaml</button><button id="bOpen">Open menu.yaml</button></div><input type="file" id="fOpen" accept=".yaml,.yml" hidden>
+  </details></div>
+</div>
+<div class="view"><div class="tabs"><button id="tPaper" aria-pressed="true">Print preview</button><button id="tPhone" aria-pressed="false">Phone preview</button><button id="tWide" aria-pressed="false">Horizontal preview</button></div>
+  <div id="paper"><div id="sheet" class="sheet"></div></div><div id="screen" hidden><div id="slide" class="wide"></div></div><div id="phone" hidden><div class="web" id="web"></div></div>
+  <div id="qr"></div></div>
+</div>
+<script src="assets/js-yaml.js"></script><script src="assets/core.js"></script><script src="assets/qrcode.js"></script>
+<script>
+const $ = id => document.getElementById(id), M = Menu;
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('lasienta.' + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('lasienta.' + k, JSON.stringify(v)); } catch (e) { say('error', 'This browser could not save your changes.'); } } };
+let cfg = Object.assign({ soup: '3,90', dessert: '3,90', info: '', owner: '', repo: '', token: '', url: '' }, store.get('settings', {}));
+let menu = store.get('draft', null) || { date: M.today(), showDate: false, items: [] };
+let fileWords = '';
+let memory = store.get('memory', {}), notes = store.get('notes', []), fixes = store.get('fixes', []), fit = { fits: true }, wfit = { fits: true };
+
+function say(level, text) { $('msg').innerHTML = `<li class="${level}">${M.h(text)}</li>`; $('msg').scrollIntoView({ block: 'nearest' }); }
+function siteUrl() {
+  if (cfg.url) return cfg.url.replace(/(index\.html)?$/, '').replace(/\/?$/, '/');
+  if (!cfg.owner || !cfg.repo) return '';
+  const host = cfg.owner.toLowerCase() + '.github.io';
+  return 'https://' + host + '/' + (cfg.repo.toLowerCase() === host ? '' : cfg.repo + '/');
+}
+function output() { return { date: menu.date, showDate: !!menu.showDate, info: cfg.info, items: menu.items.filter(i => i.name).map(({ section, name, desc, allergens, price }) => ({ section, name, desc, allergens, price })) }; }
+
+let yamlError = '';
+/* Colours YAML line by line. It only wraps text in spans and never changes a character. */
+function yamlColor(text) {
+  const s = (c, x) => (x ? `<span class="y-${c}">${M.h(x)}</span>` : '');
+  let block = -1; // indentation of the key whose "|" text we are in
+  const value = v => {
+    const q = v.match(/^(\s*)("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(.*)$/);
+    let [body, com] = q ? [q[1] + q[2], q[3]] : [v, ''];
+    if (!q) { const i = v.search(/(^|\s)#/); if (i >= 0) { body = v.slice(0, i); com = v.slice(i); } }
+    const b = body.trim();
+    return s(/^[|>][-+\d]*$/.test(b) ? 'pun' : /^(true|false|null|~|-?\d+([.,]\d+)?|\d{4}-\d\d-\d\d)$/.test(b) ? 'num' : 'str', body) + s('com', com);
+  };
+  return text.split('\n').map(line => {
+    const [, ind, dash, rest] = line.match(/^(\s*)((?:-(?:\s+|$))*)(.*)$/);
+    if (block >= 0) { if (!line.trim() || ind.length > block) return s('str', line); block = -1; }
+    if (rest[0] === '#') return M.h(ind) + s('pun', dash) + s('com', rest);
+    const k = rest.match(/^("[^"]*"|'[^']*'|[^\s"'#{[:][^:#]*)(:)(\s.*|)$/);
+    if (!k) return M.h(ind) + s('pun', dash) + value(rest);
+    if (/^\s*[|>][-+\d]*\s*(#.*)?$/.test(k[3])) block = ind.length + dash.length;
+    return M.h(ind) + s('pun', dash) + s('key', k[1]) + s('pun', k[2]) + value(k[3]);
+  }).join('\n');
+}
+function moveColor() { $('yamlColor').firstChild.style.transform = `translate(${-$('yaml').scrollLeft}px,${-$('yaml').scrollTop}px)`; }
+function preview() {
+  if (!$('manual').hidden) { $('yamlColor').firstChild.innerHTML = yamlColor($('yaml').value); moveColor(); }
+  const out = output();
+  if (!$('phone').hidden) $('web').innerHTML = M.webHTML(out);
+  if (!$('paper').hidden) {
+    fit = M.drawPrint($('sheet'), out);
+    const w = $('paper').parentElement.clientWidth, s = Math.min(1, w / $('sheet').offsetWidth);
+    $('sheet').style.transform = `scale(${s})`; $('paper').style.width = $('sheet').offsetWidth * s + 'px'; $('paper').style.height = $('sheet').offsetHeight * s + 'px';
+  }
+  if (!$('screen').hidden) {
+    wfit = M.drawWide($('slide'), out);
+    const s = Math.min(1, $('screen').parentElement.clientWidth / 1366);
+    $('slide').style.transform = `scale(${s})`; $('screen').style.width = 1366 * s + 'px'; $('screen').style.height = 759 * s + 'px';
+  }
+  const list = notes.map(t => ({ level: 'info', text: t })).concat(menu.items.length ? M.check(menu.items) : []);
+  if (menu.items.length && menu.date !== M.today()) list.unshift({ level: 'warn', text: `This menu is dated ${M.dateText(menu.date) || 'without a valid date'}, not today.` });
+  if (yamlError) list.unshift({ level: 'error', text: `${yamlError} The preview shows the last correct version.` });
+  if (!fit.fits) list.unshift({ level: 'error', text: 'Too much text for one A4 page. Please shorten it.' });
+  if (!$('screen').hidden && !wfit.fits) list.unshift({ level: 'error', text: 'Too much text for the horizontal version. The website will show the vertical version instead.' });
+  $('checks').innerHTML = list.map(n => `<li class="${n.level}">${M.h(n.text)}</li>`).join('');
+}
+function changed() { store.set('draft', menu); store.set('notes', notes); preview(); }
+const rows = (s, min) => Math.max(min, s.split('\n').length);
+function form() {
+  $('date').value = menu.date; $('showDate').checked = !!menu.showDate;
+  $('items').innerHTML = Object.entries(M.SECTIONS).map(([s, t]) => {
+    const l = menu.items.map((i, n) => [i, n]).filter(x => x[0].section === s); if (!l.length) return '';
+    return `<div class="sec">${t}</div>` + l.map(([i, n]) => `<div class="it" data-n="${n}"><label>Dish<textarea data-f="name" lang="de" spellcheck="true" rows="${rows(i.name, 1)}">${M.h(i.name)}</textarea></label><label>Allergens<input data-f="allergens" value="${M.h(i.allergens.join(', '))}"></label><label>Price €<input data-f="price" inputmode="decimal" value="${M.h(i.price)}"></label><div class="sug w" hidden></div><label class="w">Description<textarea data-f="desc" lang="de" spellcheck="true" rows="${rows(i.desc, 2)}">${M.h(i.desc)}</textarea></label><div class="tools"><select data-f="section" aria-label="Section">${Object.entries(M.SECTIONS).map(([k, v]) => `<option value="${k}"${k === s ? ' selected' : ''}>${v}</option>`).join('')}</select><button data-a="up" aria-label="Move up">↑</button><button data-a="down" aria-label="Move down">↓</button><button data-a="del">Remove</button></div></div>`).join('');
+  }).join('');
+}
+function all() { yamlError = ''; form(); if (manual()) $('yaml').value = M.toYaml(output()); changed(); }
+/* ---------- manual mode ---------- */
+const manual = () => !$('manual').hidden;
+function setInfo(t) { cfg.info = t; $('sInfo').value = t; store.set('settings', cfg); }
+/* Takes over a menu read from YAML, keeping the link to the raw text so corrections are still remembered. */
+function adopt(m) {
+  const old = menu.items, sec = (l, s) => l.filter(i => i.section === s);
+  m.items.forEach(i => {
+    const a = sec(old, i.section), b = sec(m.items, i.section);
+    const o = old.find(x => M.key(x.name) === M.key(i.name)) || (a.length === b.length ? a[b.indexOf(i)] : null);
+    if (o && o.raw) i.raw = o.raw;
+  });
+  menu = { date: m.date, showDate: m.showDate, items: m.items }; setInfo(m.info);
+}
+function mode(yaml) {
+  if (!yaml && yamlError && !confirm(yamlError + '\n\nLeave manual mode and lose the changes since the last correct version?')) return;
+  $('manual').hidden = !yaml; ['items', 'bAdd', 'dateRow', 'brHelp'].forEach(x => { $(x).hidden = yaml; });
+  $('mForm').setAttribute('aria-pressed', !yaml); $('mYaml').setAttribute('aria-pressed', yaml); store.set('manual', yaml); all();
+}
+$('mForm').onclick = () => { if (manual()) mode(false); }; $('mYaml').onclick = () => { if (!manual()) mode(true); };
+$('yaml').addEventListener('input', () => {
+  try { adopt(M.fromYaml($('yaml').value)); yamlError = ''; } catch (e) { yamlError = e.message; }
+  changed();
+});
+$('yaml').addEventListener('scroll', moveColor);
+$('yaml').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { // keep the indentation of the line above
+  const t = e.target, line = t.value.slice(0, t.selectionStart).split('\n').pop(); const ind = line.match(/^\s*(- )?/)[0].replace('-', ' ');
+  if (ind) { e.preventDefault(); t.setRangeText('\n' + ind, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); } } });
+/* Remember corrected dishes, so the same raw text comes out right next time. */
+function remember() {
+  menu.items.forEach(i => { if (!i.name) return; const k = i.raw || M.key(i.name); delete memory[k]; memory[k] = { section: i.section, name: i.name, desc: i.desc, allergens: i.allergens }; });
+  const ks = Object.keys(memory); ks.slice(0, Math.max(0, ks.length - 800)).forEach(k => delete memory[k]);
+  store.set('memory', memory);
+}
+function ready(verb) {
+  if (yamlError) { say('error', 'Please correct the YAML first. ' + yamlError); return false; }
+  if (!menu.items.length) { say('error', 'There is no menu yet. Paste your text and press "Create menu".'); return false; }
+  const bad = M.check(menu.items).filter(n => n.level === 'error').map(n => n.text);
+  if (menu.date !== M.today()) bad.unshift('The menu date is not today.');
+  if (!fit.fits) bad.unshift('The text does not fit on one page.');
+  return !bad.length || confirm(bad.join('\n') + '\n\n' + verb + ' anyway?');
+}
+
+$('bParse').onclick = () => {
+  if (!$('raw').value.trim()) return say('error', 'Please paste the menu text first.');
+  if (menu.items.length && !confirm('Replace the menu currently in the editor?')) return;
+  const r = M.parse($('raw').value, { words: allWords(), memory, soupPrice: cfg.soup, dessertPrice: cfg.dessert });
+  menu = { date: M.today(), showDate: menu.showDate, items: r.items }; notes = r.notes; setFixes(r.fixes); all();
+  say('ok', `${r.items.length} dishes found. Please check them below.`);
+};
+/* Offers dishes from earlier menus while a name is typed. */
+function suggest(box, text) {
+  const q = M.key(text), seen = new Set(), s = box.querySelector('.sug');
+  const hits = q.length < 2 ? [] : Object.entries(memory).filter(([, m]) => { const n = M.key(m.name); return n.includes(q) && n !== q && !seen.has(n) && seen.add(n); }).slice(0, 5);
+  s.innerHTML = hits.map(([k, m]) => `<button data-k="${M.h(k)}">${M.h(M.clean(m.name))}</button>`).join(''); s.hidden = !hits.length;
+}
+$('items').addEventListener('input', e => {
+  const f = e.target.dataset.f, box = e.target.closest('.it'); if (!f || !box || f === 'section') return;
+  const i = menu.items[box.dataset.n], v = e.target.value;
+  i[f] = f === 'allergens' ? M.allergens(v) : f === 'price' ? M.price(v) : M.lines(v); changed();
+  if (f === 'name' || f === 'desc') e.target.rows = rows(v, f === 'name' ? 1 : 2);
+  if (f === 'name') suggest(box, i.name);
+});
+$('items').addEventListener('change', e => {
+  const f = e.target.dataset.f, box = e.target.closest('.it'); if (!f || !box) return;
+  const i = menu.items[box.dataset.n];
+  if (f === 'section') { i.section = e.target.value; return all(); }
+  if (f === 'name' && !i.desc && !i.allergens.length) { const k = Object.values(memory).find(m => M.key(m.name) === M.key(i.name)); if (k) { i.desc = k.desc; i.allergens = k.allergens.slice(); return all(); } }
+  if (f === 'price') e.target.value = i.price; if (f === 'allergens') e.target.value = i.allergens.join(', ');
+});
+$('items').addEventListener('click', e => {
+  if (e.target.dataset.k != null) {
+    const i = menu.items[e.target.closest('.it').dataset.n], m = memory[e.target.dataset.k]; i.name = m.name;
+    if (!i.desc && !i.allergens.length) { i.desc = m.desc; i.allergens = m.allergens.slice(); }
+    return all();
+  }
+  const a = e.target.dataset.a; if (!a) return; const n = +e.target.closest('.it').dataset.n, it = menu.items;
+  if (a === 'del') it.splice(n, 1);
+  else { const d = a === 'up' ? -1 : 1; let k = n + d; while (it[k] && it[k].section !== it[n].section) k += d; if (!it[k]) return; [it[n], it[k]] = [it[k], it[n]]; }
+  all();
+});
+$('bAdd').onclick = () => { menu.items.push({ section: 'haupt', name: '', desc: '', allergens: [], price: '' }); all(); const x = $('items').querySelector(`[data-n="${menu.items.length - 1}"] textarea`); x.focus(); };
+$('date').onchange = e => { menu.date = e.target.value; changed(); };
+$('showDate').onchange = e => { menu.showDate = e.target.checked; changed(); };
+const TABS = { paper: 'tPaper', phone: 'tPhone', screen: 'tWide' };
+function tab(v) { Object.entries(TABS).forEach(([box, btn]) => { $(box).hidden = box !== v; $(btn).setAttribute('aria-pressed', box === v); }); preview(); }
+Object.entries(TABS).forEach(([box, btn]) => { $(btn).onclick = () => tab(box); });
+/* Opens the print window for one of: the A4 menu (''), the horizontal menu ('wd'), the QR card ('qr'). */
+function printAs(kind, name) {
+  document.body.classList.remove('qr', 'wd'); if (kind) document.body.classList.add(kind);
+  $('page').textContent = kind === 'wd' ? '@page{size:1366px 759px;margin:0}' : ''; if (name) document.title = name; print();
+}
+$('bPrint').onclick = async () => { tab('paper'); await document.fonts.ready; preview(); if (!ready('Print')) return; remember(); printAs('', 'Tageskarte ' + menu.date); };
+$('bWide').onclick = async () => { tab('screen'); await document.fonts.ready; preview(); if (!wfit.fits) return say('error', 'There is too much text for the horizontal version. Please shorten it.'); if (!ready('Save')) return; remember(); printAs('wd', 'Tageskarte horizontal ' + menu.date); };
+
+[['sSoup', 'soup'], ['sDes', 'dessert'], ['sInfo', 'info'], ['sOwner', 'owner'], ['sRepo', 'repo'], ['sToken', 'token'], ['sUrl', 'url']].forEach(([id, k]) => {
+  $(id).value = cfg[k]; $(id).addEventListener('input', () => { cfg[k] = k === 'info' ? $(id).value : $(id).value.trim(); store.set('settings', cfg); if (k === 'info') { if (manual() && !yamlError) $('yaml').value = M.toYaml(output()); preview(); } });
+});
+
+/* ---------- spelling corrections ----------
+   They live in corrections.txt. Online the editor reads that file each time it opens. Opened by double-click,
+   browsers don't allow that, so the file is loaded with the button and remembered in this browser. */
+const local = location.protocol === 'file:';
+const show = r => r.replace(/\s*\|\s*/, ' – ');
+function setWords(text, info) {
+  fileWords = text;
+  // corrections typed into Settings in older versions are kept until they are in the file
+  const id = p => M.key(p[0]) + '=' + p[1], inFile = new Set(M.wordPairs(text).map(id)), seen = new Set();
+  if (text) {
+    cfg.extra = M.wordPairs([...(cfg.extra || []), cfg.words || ''].join('\n')).filter(p => !inFile.has(id(p)) && !seen.has(id(p)) && seen.add(id(p))).map(p => p.join(' = '));
+    delete cfg.words; store.set('settings', cfg);
+  }
+  $('extraBox').hidden = !(cfg.extra || []).length; $('extra').value = (cfg.extra || []).join('\n');
+  $('wordsInfo').textContent = info; listWords();
+  const bad = text.split('\n').map(M.clean).find(l => l && l[0] !== '#' && !M.wordPairs(l).length);
+  if (bad) say('warn', `corrections.txt: this line is not in the form "wrong = right" and is ignored: ${bad}`);
+}
+const allWords = () => [...(cfg.extra || []), cfg.words || '', fileWords].join('\n');
+function listWords() {
+  const q = M.key($('wordsFind').value), l = M.wordPairs(allWords()).sort((a, b) => a[0].localeCompare(b[0], 'de')).filter(p => M.key(p.join(' ')).includes(q));
+  $('words').innerHTML = l.map(p => `<tr><td>${M.h(p[0])}</td><td>${M.h(show(p[1]))}</td></tr>`).join('') || '<tr><td colspan="2">No corrections found.</td></tr>';
+  $('wordsBox').querySelector('summary').textContent = `Spelling corrections (${M.wordPairs(allWords()).length})`;
+}
+/* What was changed automatically in the current menu. */
+function showFixes() {
+  const n = fixes.reduce((s, f) => s + f.used.length, 0);
+  $('fixBox').hidden = !fixes.length;
+  $('fixBox').querySelector('summary').textContent = `Corrected automatically in this menu: ${n}`;
+  $('fixes').innerHTML = fixes.map(f => `<li><b>${M.h(M.clean(f.dish))}</b><br>${f.remembered ? 'Wording taken from an earlier menu' : f.used.map(u => `<span class="fix"><s>${M.h(u[0])}</s> → ${M.h(show(u[1]))}</span>`).join('')}</li>`).join('');
+}
+function setFixes(l) { fixes = l; store.set('fixes', l); showFixes(); }
+/* Files from older Windows editors are not UTF-8; read those correctly too. */
+async function readText(source) {
+  const b = await source.arrayBuffer();
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1252').decode(b); }
+}
+async function loadWords() {
+  const kept = store.get('corrections', null), when = kept && new Date(kept.changed).toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' });
+  $('bWords').hidden = !local;
+  if (local) {
+    if (kept) return setWords(kept.text, `Using your corrections.txt, last changed ${when}. If you change the file, load it again here.`);
+    setWords('', 'Not loaded yet. Press the button and choose corrections.txt in the website folder. You only need to do this again after changing the file.');
+    $('wordsBox').open = true;
+    return say('warn', 'Spelling corrections are not loaded yet. Press "Load corrections.txt" under "Spelling corrections".');
+  }
+  $('bParse').disabled = true;
+  try {
+    const r = await fetch('corrections.txt?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0;
+    const text = await readText(r); store.set('corrections', { text, changed: Date.now() });
+    setWords(text, 'Read from corrections.txt on the website.');
+  } catch (e) {
+    setWords(kept ? kept.text : '', kept ? `corrections.txt could not be read. Using the copy from ${when}.` : 'corrections.txt could not be read.');
+    say('warn', kept ? 'corrections.txt could not be read. The last known corrections are used.' : 'corrections.txt could not be read, so spelling is not corrected.');
+  }
+  $('bParse').disabled = false;
+}
+$('bWords').onclick = () => $('fWords').click();
+$('fWords').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const text = await readText(f), changed = f.lastModified; e.target.value = '';
+  const n = M.wordPairs(text).length; if (!n) return say('error', `${f.name} contains no lines in the form "wrong = right". Nothing was changed.`);
+  store.set('corrections', { text, changed }); say('ok', `${n} corrections loaded. Press "Create menu" again to use them on today's text.`); loadWords();
+};
+$('wordsFind').oninput = listWords;
+$('bExtra').onclick = () => { if (!confirm('Remove these corrections from this browser? Copy them into corrections.txt first if you still need them.')) return; cfg.extra = []; store.set('settings', cfg); $('extraBox').hidden = true; listWords(); };
+$('wordsBox').addEventListener('toggle', () => { const on = !local && cfg.owner && cfg.repo; $('wordsLink').hidden = !on; if (on) $('wordsLink').href = `https://github.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/edit/main/corrections.txt`; });
+showFixes(); loadWords();
+
+/* ---------- publishing ---------- */
+function b64(s) { let b = ''; new TextEncoder().encode(s).forEach(c => { b += String.fromCharCode(c); }); return btoa(b); }
+async function gh(method, body) {
+  const u = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/menu.yaml`;
+  let r; try { r = await fetch(u, { method, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token }, body: body && JSON.stringify(body) }); }
+  catch (e) { throw Error('No internet connection. The menu was not published.'); }
+  return r;
+}
+async function publish() {
+  const data = Object.assign(output(), { published: new Date().toISOString() }), text = M.toYaml(data);
+  for (let n = 0; ; n++) {
+    const g = await gh('GET'); let sha;
+    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) fail(g.status);
+    const p = await gh('PUT', { message: 'Menu ' + menu.date, content: b64(text), sha });
+    if (p.ok) return data.published;
+    if (p.status !== 409 || n > 1) fail(p.status);
+  }
+}
+function fail(s) {
+  throw Error(s === 401 ? 'The access key is wrong or has expired. Create a new one and enter it in Settings.' : s === 403 || s === 404 ? 'GitHub refused access. Check user name, repository name and that the key may write "Contents".' : `GitHub reported error ${s}. The menu was not published. Please try again.`);
+}
+async function waitLive(stamp) {
+  for (let n = 0; n < 40; n++) {
+    try { const r = await fetch(siteUrl() + 'menu.yaml?t=' + Date.now(), { cache: 'no-store' }); if (r.ok && M.fromYaml(await r.text()).published === stamp) return true; } catch (e) {}
+    await new Promise(r => setTimeout(r, 5000));
+  }
+  return false;
+}
+$('bPub').onclick = async () => {
+  if (!cfg.owner || !cfg.repo || !cfg.token) { $('settings').open = true; $('sOwner').focus(); $('sOwner').scrollIntoView({ block: 'center' }); return say('error', 'Online publishing is not set up yet. Fill in the "Online publishing" part of Settings.'); }
+  if (!ready('Publish')) return;
+  $('bPub').disabled = true; say('info', 'Publishing …');
+  try {
+    const stamp = await publish(); remember(); say('info', 'Saved. Waiting for the website to update, usually about a minute …');
+    if (await waitLive(stamp)) say('ok', 'The new menu is online: ' + siteUrl());
+    else say('warn', 'The menu was saved, but the website has not updated yet. Check ' + siteUrl() + ' in a few minutes.');
+  } catch (e) { say('error', e.message); }
+  $('bPub').disabled = false;
+};
+$('bLoad').onclick = async () => {
+  if (!siteUrl()) return say('error', 'Enter the GitHub user name and repository first.');
+  try { const r = await fetch(siteUrl() + 'menu.yaml?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const m = M.fromYaml(await r.text());
+    if (menu.items.length && !confirm('Replace the menu currently in the editor?')) return;
+    adopt(m); notes = []; setFixes([]); all(); say('ok', 'Published menu loaded.');
+  } catch (e) { say('error', 'The published menu could not be loaded.'); }
+};
+$('bQr').onclick = async () => {
+  const u = siteUrl(); if (!u) return say('error', 'Enter the GitHub user name and repository (or the web address) first.');
+  const q = qrcode(0, 'M'); q.addData(u); q.make();
+  $('qr').innerHTML = `<img src="assets/title.svg" alt="">${q.createSvgTag({ scalable: true, margin: 0 })}<div>Tageskarte am Handy</div><small>${M.h(u)}</small>`;
+  await $('qr').querySelector('img').decode().catch(() => {}); printAs('qr');
+};
+$('bFile').onclick = () => { if (yamlError) return say('error', 'Please correct the YAML first. ' + yamlError); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([M.toYaml(output())], { type: 'text/yaml' })); a.download = 'menu.yaml'; a.click(); };
+$('bOpen').onclick = () => $('fOpen').click();
+$('fOpen').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const m = M.fromYaml(await f.text()); if (menu.items.length && !confirm('Replace the menu currently in the editor?')) return; adopt(m); notes = []; setFixes([]); all(); say('ok', f.name + ' opened.'); }
+  catch (x) { say('error', `${f.name} could not be opened. ${x.message}`); }
+};
+const title = document.title; addEventListener('afterprint', () => { document.body.classList.remove('qr', 'wd'); $('page').textContent = ''; document.title = title; });
+addEventListener('resize', preview);
+if (store.get('manual', false)) mode(true); else form(); preview(); document.fonts.ready.then(preview); addEventListener('load', preview);
+</script>
+</body>
+</html>

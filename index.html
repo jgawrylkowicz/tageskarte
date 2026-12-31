@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tageskarte – La Sienta</title>
+<meta name="description" content="Die aktuelle Tageskarte im Restaurant La Sienta.">
+<meta name="theme-color" content="#071730">
+<link rel="stylesheet" href="assets/menu.css">
+<style>body{margin:0;background:#eef2f9}#menu{min-height:100vh}.msg{padding:40px 20px;text-align:center}
+body.horizontal{background:#133460}#stage{margin:auto;overflow:hidden}#stage .wide{transform-origin:0 0}
+#below{color:#dfe8f6;font:16px/1.45 "Open Sans",sans-serif;text-align:center;white-space:pre-line;padding:14px 20px 22px}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div id="menu" class="web"><p class="msg">Tageskarte wird geladen …</p></div>
+<div id="stage" hidden><div id="slide" class="wide"></div></div><div id="below" hidden></div>
+<script src="assets/js-yaml.js"></script>
+<script src="assets/core.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let shown = '', data = null;
+/* Wide screens get the horizontal version, as long as its smallest dish text stays at 12 px or more. Otherwise the vertical one. */
+function draw() {
+  if (!data) return;
+  const W = document.documentElement.clientWidth, s = Math.min(W / 1366, innerHeight / 759);
+  let wide = s >= 0.63;
+  if (wide) {
+    $('stage').hidden = false;
+    const fit = Menu.drawWide($('slide'), data);
+    wide = fit.fits && 19 * fit.scale * s >= 12;
+  }
+  $('stage').hidden = !wide; $('menu').hidden = wide; $('below').hidden = !wide || !data.info;
+  document.body.classList.toggle('horizontal', wide);
+  if (wide) {
+    $('slide').style.transform = `scale(${s})`; $('stage').style.width = 1366 * s + 'px'; $('stage').style.height = 759 * s + 'px';
+    $('below').textContent = data.info;
+  } else $('menu').innerHTML = Menu.webHTML(data);
+}
+async function load() {
+  try {
+    const r = await fetch('menu.yaml?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    const t = await r.text(), stamp = t + Menu.today();
+    if (stamp !== shown) { data = Menu.fromYaml(t); shown = stamp; draw(); document.fonts.ready.then(draw); }
+  } catch (e) {
+    if (!shown) $('menu').innerHTML = '<p class="msg">Die Tageskarte kann gerade nicht geladen werden. Bitte später noch einmal versuchen.</p>';
+  }
+}
+load();
+addEventListener('resize', draw);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(load, 5 * 60 * 1000); // for screens that stay on all day
+</script>
+</body>
+</html>

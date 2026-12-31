@@ -1,0 +1,99 @@
+@font-face{font-family:"Open Sans";src:url(opensans.woff2) format("woff2");font-weight:400 700}
+@font-face{font-family:Quicksand;src:url(quicksand.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Sacramento;src:url(sacramento.woff2) format("woff2")}
+:root{--navy:#071730;--blue:#b9cae5;--gold:#bc9c22;--num:#7fa8e8;--ink:#151f28}
+
+/* ---------- A4 print sheet (measurements taken from the original design) ---------- */
+.sheet{--k:1;position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;color:var(--navy);font-family:"Open Sans",sans-serif;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet *{box-sizing:border-box}
+.sheet .orn{position:absolute;left:-97.7pt;top:-204.3pt;width:827.4pt;height:496.4pt;opacity:.4;background:url(ornament.png) 0 0/100% 100%}
+.sheet .side{position:absolute;left:0;top:0;bottom:0;width:47pt;background:var(--navy)}
+.sheet .side img{position:absolute;width:102pt;left:23.5pt;top:397pt;transform:translate(-50%,-50%) rotate(-90deg)}
+.sheet .title{position:absolute;left:92pt;top:46pt;width:404.7pt}
+.sheet .pdate{position:absolute;left:92pt;top:106pt;font:700 13pt Quicksand,sans-serif}
+.sheet .foot{position:absolute;left:0;right:0;bottom:0;height:20pt;background:var(--navy);color:#dfe8f6;font-size:6.6pt;display:flex;align-items:center;justify-content:space-between;padding:0 20pt;white-space:nowrap}
+.sheet .body{position:absolute;left:47pt;right:0;top:125pt;bottom:20pt;display:flex;flex-direction:column;overflow:hidden;padding-bottom:8pt}
+.sheet .body>*{flex-shrink:0}
+.sheet .pill{font:700 calc(20.8pt*var(--k))/1 Quicksand,sans-serif;letter-spacing:.1em;padding:calc(8pt*var(--k)) 34pt calc(9pt*var(--k)) 40pt;border-radius:0 99pt 99pt 0;align-self:flex-start}
+.sheet .pill.navy{align-self:flex-end;border-radius:99pt 0 0 99pt;background:var(--navy);color:#fff;padding:calc(8pt*var(--k)) 75pt calc(9pt*var(--k)) 70pt}
+.sheet .blue{background:var(--blue)}.sheet .gold{background:var(--gold)}
+.sheet .list{margin:0;padding:calc(8pt*var(--k)) 50pt calc(8pt*var(--k)) 22pt;list-style:none;display:flex;flex-direction:column;gap:calc(9pt*var(--k))}
+.sheet .mains{flex:1 0 auto;justify-content:space-evenly;counter-reset:n;padding-left:5pt}
+.sheet .mains li{counter-increment:n;display:flex;gap:9pt}
+.sheet .mains li::before{content:counter(n) ".";flex:0 0 23pt;font-size:calc(22.4pt*var(--k));line-height:1.05;color:var(--num);text-align:right}
+.sheet .mains .dish{flex:1}
+.sheet .dish{display:flex;gap:18pt;justify-content:space-between}
+.sheet .name{font-weight:700;font-size:calc(16.4pt*var(--k));line-height:1.25}
+.sheet .desc{font-size:calc(13.6pt*var(--k));color:var(--ink);line-height:1.3;text-wrap:pretty}
+.sheet .price{font-size:calc(16.4pt*var(--k));white-space:nowrap;line-height:1.25}
+.sheet .al{white-space:nowrap}
+.sheet .sweet{display:flex}.sheet .sweet .list{flex:1}
+.sheet .extra{width:150pt;padding:0 30pt 0 0;text-align:center}.sheet .extra .desc{font-size:calc(11pt*var(--k))}
+.sheet .offer{position:relative;margin:calc(12pt*var(--k)) 18pt 4pt -29pt;background:var(--blue);padding:calc(12pt*var(--k)) 60pt calc(18pt*var(--k)) 30pt;display:flex;flex-direction:column;gap:calc(10pt*var(--k))}
+.sheet .offer::after{content:"";position:absolute;inset:-6pt 3pt 6pt -3pt;border:1.5pt solid #edf4ff;pointer-events:none}
+.sheet .body:has(.offer){left:47pt;overflow:visible}
+.oh b{font:700 21.4pt Quicksand,sans-serif}.oh i{font:400 20.4pt Sacramento,cursive;margin-left:8pt}
+.sheet .oh b{font-size:calc(21.4pt*var(--k))}.sheet .oh i{font-size:calc(20.4pt*var(--k))}
+
+/* ---------- online version ---------- */
+.web{background:#fff;color:var(--navy);font:16px/1.45 "Open Sans",system-ui,sans-serif;min-height:100%;max-width:720px;margin:0 auto;overflow-wrap:break-word}
+.web *{box-sizing:border-box}
+.web header{position:relative;overflow:hidden;padding:0 20px 16px;text-align:center}
+.web .orn{position:absolute;inset:44px 0 0;background:url(ornament.png) center 70%/150% auto no-repeat;opacity:.4}
+.web .wm{display:block;position:relative;margin:0 -20px;width:calc(100% + 40px);height:44px;padding:14px 0;background:var(--navy)}
+.web h1{position:relative;margin:30px auto 8px;max-width:420px}.web h1 img{width:88%;display:block;margin:auto}
+.web .date{position:relative;margin:0;font:700 17px Quicksand,sans-serif}
+.web .old{margin:0 20px 8px;padding:12px 14px;border-left:4px solid var(--gold);background:#faf5e3}
+.web main{padding:0 20px 8px}.web section{margin:20px 0 0}
+.web .pill{display:inline-block;margin:0 0 6px -20px;padding:9px 28px 10px 20px;border-radius:0 99px 99px 0;font:700 20px/1 Quicksand,sans-serif;letter-spacing:.06em}
+.web .navy{background:var(--navy);color:#fff}.web .blue{background:var(--blue)}.web .gold{background:var(--gold)}
+.web .dish{display:flex;justify-content:space-between;gap:16px;padding:10px 0;flex:1;min-width:0}
+.web .txt{min-width:0}
+.web .num{display:flex;gap:10px}.web .n{padding-top:7px;font-size:21px;line-height:1.4;color:#5b86cc;min-width:26px}
+.web .name{font-weight:700;font-size:17px;line-height:1.35}.web .desc{color:var(--ink);font-size:15px}.web .al{color:#566173;font-weight:400;white-space:nowrap;font-size:14px}
+.web .price{white-space:nowrap;font-size:17px;line-height:1.35}
+.web .offer{background:var(--blue);padding:16px 18px 8px}
+.web .offer .al{color:var(--navy)}
+.web footer{margin-top:24px;padding:18px 20px 28px;background:var(--navy);color:#dfe8f6;font-size:14px}
+.web h3{margin:0 0 6px;font:700 16px Quicksand,sans-serif}.web .leg{margin:0;display:flex;flex-wrap:wrap;gap:2px 14px}.web .info{margin:16px 0 0;white-space:pre-line}
+
+/* ---------- horizontal screen version, 1366 x 759 (measurements taken from the original design) ---------- */
+@font-face{font-family:"Tenor Sans";src:url(tenorsans.woff2) format("woff2")}
+@font-face{font-family:"Alex Brush";src:url(alexbrush.woff2) format("woff2")}
+.wide{--k:1;position:relative;width:1366px;height:759px;overflow:hidden;display:flex;flex-direction:column;background:#133460;color:var(--navy);font:19px/1.35 "Open Sans",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wide *{box-sizing:border-box}
+.wide .o1,.wide .o2{position:absolute;background:url(ornament.png) 0 0/100% 100%;opacity:.38}
+.wide .o1{width:739px;height:443px;left:-241px;top:158px;transform:rotate(90deg)}
+.wide .o2{width:1103px;height:662px;left:827px;top:-28px;transform:rotate(-90deg)}
+.wide .head{position:relative;flex:0 0 77px;display:flex;align-items:center;justify-content:space-between;padding:0 59px 0 149px;color:#fff}
+.wide h1{margin:0;line-height:0}.wide h1 img{width:307px;filter:brightness(0) invert(1)}
+.wide .wdate{font:33px/1 "Tenor Sans",sans-serif}
+.wide .old{margin:0 24px;padding:8px 14px;background:#faf5e3;color:var(--navy);border-left:4px solid var(--gold);font-size:16px;line-height:1.3}
+.wide .wtop{position:relative;flex:1 1 0;min-height:0;margin-right:85px;background:#fff;display:grid;grid-template:minmax(0,1fr)/844px minmax(0,1fr)}
+.wide .mcol{min-height:0;display:flex;margin:26px 0 -8px 83px;gap:10px}
+.wide .mcol h2{flex:0 0 49px;margin:0;border-radius:25px 25px 0 0;background:var(--navy);color:#fff;font:700 36px/49px Quicksand,sans-serif;letter-spacing:.02em;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 0 25px 25px;text-align:center}
+.wide .mwrap{flex:1;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin-bottom:14px;padding-right:67px}
+.wide .mlist{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:calc(10px*var(--k))}
+.wide .scol{min-height:0;display:flex;flex-direction:column;padding-top:37px}
+.wide .scol>*{flex-shrink:0}
+.wide .bar{margin:0;border-radius:25px 0 0 25px;padding:0 56px;height:48px;font:700 27.7px/47px Quicksand,sans-serif;letter-spacing:.08em;color:#fff}
+.wide .bar.navy{background:var(--navy);margin-right:-85px}.wide .bar.gold{background:var(--gold)}
+.wide .rl{display:flex;flex-direction:column;gap:calc(12px*var(--k));padding:calc(10px*var(--k)) 12px calc(10px*var(--k)) 0}
+.wide .dish{display:flex;justify-content:space-between;gap:20px}.wide .txt{min-width:0}
+.wide .name{font-weight:700;font-size:calc(22.5px*var(--k));line-height:1.3}
+.wide .desc{font-size:calc(19px*var(--k));line-height:1.32;color:var(--ink);text-wrap:pretty}
+.wide .price{font-size:calc(22px*var(--k));line-height:1.33;white-space:nowrap}
+.wide .al{white-space:nowrap}
+.wide .low{position:relative;flex:0 0 auto;min-height:212px;margin:48px 45px 32px 30px;background:var(--blue);display:grid;grid-template-columns:814px minmax(0,1fr)}
+.wide .low::after,.wide .sbox::after{content:"";position:absolute;inset:-1px -36px 1px 37px;border:3px solid #edf4ff;pointer-events:none}
+.wide .low.solo{grid-template-columns:1fr}
+.wide .ocol{padding:24px 67px 20px 77px;display:flex;flex-direction:column;gap:calc(12px*var(--k))}
+.wide .oh{font:700 33px/1.3 "Open Sans",sans-serif;margin:0}.wide .oh i{font:400 24px "Alex Brush",cursive;margin-left:10px}
+.wide .dcol{padding:26px 0 14px}.wide .dcol .bar{margin-right:-10px;position:relative;z-index:1}.wide .dcol .rl{padding:calc(16px*var(--k)) 18px 0 14px}
+/* days without a Tagesangebot: the white area uses the full height, desserts get their own box */
+.wide.noffer .wtop{margin-bottom:40px}
+.wide .sbox{position:relative;margin:auto -40px 34px 0;padding:22px 0 18px;background:var(--blue)}
+.wide .sbox::after{inset:-8px -8px 8px 8px}
+.wide .sbox .bar{margin-right:-10px;position:relative;z-index:1}.wide .sbox .rl{padding:calc(14px*var(--k)) 24px 0 22px}
+.wide .wleg{position:absolute;left:30px;right:45px;bottom:7px;display:flex;justify-content:space-between;color:#dfe8f6;font-size:12px;line-height:1.3;white-space:nowrap}
+.wide.noffer .wleg{bottom:12px}

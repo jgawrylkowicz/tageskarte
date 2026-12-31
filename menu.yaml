@@ -1,0 +1,43 @@
+date: 2026-12-30
+showDate: false
+
+suppe:
+  - name: Kürbiscremesuppe
+    allergens: A, G
+    price: 3,90
+
+haupt:
+  - name: La-Sienta-Grillplatte
+    desc: Kotelett, faschierte Laibchen, Hühnerkeule, dazu Paprika mit Krautfüllung, Knoblauchdip und Bratkartoffeln
+    allergens: G
+    price: 11,90
+  - name: Hühnerschnitzel
+    desc: knusprig gebacken in Pankomehl, dazu Kartoffelsalat
+    allergens: A, C, G, L
+    price: 11,90
+  - name: Pasticcio
+    desc: griechischer Bolognese-Nudelauflauf mit Bechamelsauce gratiniert, dazu Blattsalat
+    allergens: A, C, G, L
+    price: 10,90
+  - name: Cremiges Steinpilz-Risotto
+    desc: mit geriebenem Grana, dazu Blattsalat
+    allergens: G, O
+    price: 10,20
+  - name: Vegetarische Ofen-Zucchini
+    desc: gefüllt mit Tomatenreis, Paprika, Lauch, Aubergine, dazu Salat und Tzatziki
+    allergens: G
+    price: 10,20
+  - name: Überbackenes Brokkoli-Schinken-Kartoffel-Gratin
+    desc: mit Blattsalat
+    allergens: A, G, L
+    price: 11,90
+
+dessert:
+  - name: Schokomousse
+    desc: mit Schlag
+    allergens: C, G
+    price: 3,90
+  - name: Galaktoboureko
+    desc: Strudelteig gefüllt mit Vanillecreme
+    allergens: A, G
+    price: 3,90

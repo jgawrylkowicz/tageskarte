@@ -1,0 +1,54 @@
+# SPELLING CORRECTIONS for the menu editor
+#
+# One per line:   wrong = right
+#
+# - Upper and lower case on the left side does not matter.
+# - Only whole words are replaced. If several lines fit, the longest one wins.
+# - "|" on the right side separates the dish name from its description.
+# - Lines starting with # are notes and are ignored.
+
+# Phrases and dish names
+Kürbis-Cream-Suppe = Kürbiscremesuppe
+Pasticcio Grichischer = Pasticcio | griechischer
+Steinpilz-Risotto geriebenen Grana = Steinpilz-Risotto mit geriebenem Grana
+Ofen Zuccini = Ofen-Zucchini
+Galata-Bureko imsrudelteig gefüllte vanillecream = Galaktoboureko | Strudelteig gefüllt mit Vanillecreme
+Überbackene Broccoli Schincken Kartoffel Gratiniert = Überbackenes Brokkoli-Schinken-Kartoffel-Gratin
+krautfüllung knoblauchdip = Krautfüllung, Knoblauchdip
+
+# Spelling
+Galata-Bureko = Galaktoboureko
+imsrudelteig = im Strudelteig
+kotlett = Kotelett
+faschierte-laibchen = faschierte Laibchen
+Hühnerkuele = Hühnerkeule
+Zuccini = Zucchini
+augbergine = Aubergine
+Schincken = Schinken
+Broccoli = Brokkoli
+Grichischer = griechischer
+Grichische = griechische
+Grichisches = griechisches
+vanillecream = Vanillecreme
+Bratkartoffel = Bratkartoffeln
+
+# Upper and lower case
+Bolognese-NudelAuflauf = Bolognese-Nudelauflauf
+aubergine = Aubergine
+pankomehl = Pankomehl
+bratkartoffeln = Bratkartoffeln
+kartoffelsalat = Kartoffelsalat
+blattsalat = Blattsalat
+salat = Salat
+paprika = Paprika
+lauch = Lauch
+reis = Reis
+tomatenreis = Tomatenreis
+gemüse = Gemüse
+kartoffeln = Kartoffeln
+knoblauchdip = Knoblauchdip
+krautfüllung = Krautfüllung
+bechamelsauce = Bechamelsauce
+tzatziki = Tzatziki
+gratiniert = gratiniert
+pommes = Pommes
